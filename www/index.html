@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WaveMusic</title>
+<style>
+:root{--bg:#060913;--glass:rgba(255,255,255,.08);--brd:rgba(255,255,255,.16);--ac:#38bdf8;--ac2:#818cf8;--txt:#f8fafc;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding:16px 16px 130px}
+#bg{position:fixed;inset:-40px;background:radial-gradient(circle at 20% 10%,rgba(56,189,248,.22),transparent 45%),radial-gradient(circle at 85% 75%,rgba(129,140,248,.22),transparent 50%);filter:blur(40px);z-index:-1}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}
+.logo{font-size:22px;font-weight:800;color:#7dd3fc}
+.btn-l{background:var(--glass);border:1px solid var(--brd);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;cursor:pointer}
+.sbox{display:flex;gap:8px;background:var(--glass);border:1px solid var(--brd);border-radius:18px;padding:6px 12px;margin-bottom:16px}
+.sbox input{flex:1;background:none;border:none;color:#fff;font-size:15px;outline:none}
+.sbox button{background:linear-gradient(135deg,var(--ac),var(--ac2));border:none;color:#fff;font-weight:700;padding:8px 16px;border-radius:12px;cursor:pointer}
+.wcard{background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(129,140,248,.2));border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:18px;margin-bottom:16px}
+.wtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.wbtn{background:#fff;color:#060913;border:none;padding:10px 18px;border-radius:99px;font-weight:800;cursor:pointer}
+.moods{display:flex;gap:8px;overflow-x:auto}
+.mood{background:rgba(255,255,255,.08);border:1px solid var(--brd);color:#fff;padding:6px 14px;border-radius:99px;font-size:13px;white-space:nowrap;cursor:pointer}
+.mood.active{background:var(--ac);color:#060913;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:14px;background:var(--glass);border:1px solid var(--brd);font-size:13px;color:var(--mut);cursor:pointer}
+.tab.active{background:rgba(255,255,255,.16);color:#fff}
+.list{display:flex;flex-direction:column;gap:10px}
+.tr{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--brd);border-radius:18px;padding:10px;cursor:pointer}
+.tr.playing{border-color:var(--ac);background:rgba(56,189,248,.14)}
+.cov{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#1e293b}
+.inf{flex:1;min-width:0}
+.tn{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp{position:fixed;left:12px;right:12px;bottom:14px;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:10px 14px;display:none;flex-direction:column;gap:8px;z-index:50}
+.mpr{display:flex;align-items:center;gap:10px}
+.cb{background:rgba(255,255,255,.12);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px;cursor:pointer}
+.cb.pl{background:#fff;color:#060913;width:42px;height:42px;font-weight:900}
+input[type=range]{width:100%;accent-color:var(--ac);height:4px}
+.trow{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div class="hdr"><div class="logo">WaveMusic</div><label class="btn-l">+ Свои MP3<input type="file" id="lf" accept="audio/*" multiple hidden></label></div>
+<div class="sbox"><input id="q" placeholder="Трек или артист..."><button onclick="search()">Найти</button></div>
+<div class="wcard"><div class="wtop"><div><b style="font-size:18px">Моя волна</b><div style="font-size:12px;color:var(--mut)">Поток под твой вайб</div></div><button class="wbtn" onclick="wave()">Слушать</button></div><div class="moods"><div class="mood active" data-q="phonk workout">Тренировка</div><div class="mood" data-q="chillwave">Чилл</div><div class="mood" data-q="rock">Рок</div><div class="mood" data-q="hip hop">Рэп</div></div></div>
+<div class="tabs"><div class="tab active" id="tS" onclick="tab(1)">Треки</div><div class="tab" id="tF" onclick="tab(2)">Любимое (<span id="fc">0</span>)</div></div>
+<div class="list" id="lst"></div>
+<div class="mp" id="mp"><div class="mpr"><img id="mc" class="cov"><div class="inf"><div class="tn" id="mt">-</div><div class="ta" id="ma">-</div></div><button class="cb" onclick="prev()">&lt;&lt;</button><button class="cb pl" id="pb" onclick="tog()">&gt;</button><button class="cb" onclick="next()">&gt;&gt;</button></div><input type="range" id="sk" value="0" oninput="au.duration&&(au.currentTime=this.value/100*au.duration)"><div class="trow"><span id="ct">0:00</span><span id="dt">0:00</span></div></div>
+<audio id="au" crossorigin="anonymous"></audio>
+<script>
+let tr=[],fv=JSON.parse(localStorage.getItem("gw_f")||"[]"),ci=-1,tb=1,wq="phonk workout",h="";
+fc.textContent=fv.length;
+document.querySelectorAll(".mood").forEach(e=>e.onclick=()=>{document.querySelectorAll(".mood").forEach(m=>m.classList.remove("active"));e.classList.add("active");wq=e.dataset.q;wave()});
+async function gh(){if(h)return h;try{let r=await fetch("https://audius.co").then(x=>x.json());h=r.data[0]}catch{h="https://audius.co"}return h}
+function mp(a,u){return(a||[]).map(t=>({id:t.id,t:t.title,a:t.user?.name||"Artist",c:t.artwork?.["480x480"]||"https://placehold.co",u:u+"/v1/tracks/"+t.id+"/stream?app_name=WM"}))}
+async function load(){let u=await gh();try{let r=await fetch(u+"/v1/tracks/trending?app_name=WM&limit=25").then(x=>x.json());tr=mp(r.data,u);rnd()}catch{lst.innerHTML="Нажми + Свои MP3"}}
+async function search(cq){let s=cq||q.value.trim();if(!s)return;tab(1);lst.innerHTML="Поиск...";let u=await gh();let r=await fetch(u+"/v1/tracks/search?query="+encodeURIComponent(s)+"&app_name=WM&limit=30").then(x=>x.json());tr=mp(r.data,u);rnd()}
+async function wave(){await search(wq);if(tr.length)play(0)}
+lf.onchange=e=>{let fs=Array.from(e.target.files);if(!fs.length)return;tr=[...fs.map((f,i)=>({id:"l"+i+Date.now(),t:f.name.replace(/\.[^/.]+$/,""),a:"MP3",c:"https://placehold.co",u:URL.createObjectURL(f),loc:1})),...tr];tab(1);play(0)};
+function tab(x){tb=x;tS.classList.toggle("active",x==1);tF.classList.toggle("active",x==2);rnd()}
+function fav(e,i){e.stopPropagation();let x=(tb==2?fv:tr)[i];if(!x||x.loc)return;let k=fv.findIndex(z=>z.id==x.id);k>=0?fv.splice(k,1):fv.unshift(x);localStorage.setItem("gw_f",JSON.stringify(fv));fc.textContent=fv.length;rnd()}
+function rnd(){let l=tb==2?fv:tr,aid=l[ci]?.id;lst.innerHTML=l.length?l.map((x,i)=>"<div class=\"tr "+(x.id==aid?"playing":"")+"\" onclick=\"play("+i+")\"><img class=\"cov\" src=\""+x.c+"\"><div class=\"inf\"><div class=\"tn\">"+x.t+"</div><div class=\"ta\">"+x.a+"</div></div>"+(x.loc?"":"<button style=\"background:none;border:none;font-size:18px;color:#fff\" onclick=\"fav(event,"+i+")\">"+(fv.some(z=>z.id==x.id)?"♥":"♡")+"</button>")+"</div>").join(""):"Пусто"}
+function play(i){let l=tb==2?fv:tr;if(i<0||i>=l.length)return;ci=i;let x=l[i];au.src=x.u;au.play();mp.style.display="flex";mc.src=x.c;mt.textContent=x.t;ma.textContent=x.a;pb.textContent="||";rnd()}
+function tog(){au.paused?(au.play(),pb.textContent="||"):(au.pause(),pb.textContent=">")}
+function next(){let l=tb==2?fv:tr;play((ci+1)%l.length)}
+function prev(){let l=tb==2?fv:tr;play((ci-1+l.length)%l.length)}
+function fm(s){return!s||isNaN(s)?"0:00":Math.floor(s/60)+":"+(Math.floor(s%60)<10?"0":"")+Math.floor(s%60)}
+au.ontimeupdate=()=>{if(au.duration){sk.value=au.currentTime/au.duration*100;ct.textContent=fm(au.currentTime);dt.textContent=fm(au.duration)}};
+au.onended=next;load()
+</script>
+</body>
+</html>
