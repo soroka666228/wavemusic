@@ -1,1 +1,109 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>WaveMusic</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}body{background:#090b10;color:#fff;padding:16px 16px 140px;min-height:100vh}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.logo{font-size:24px;font-weight:900;color:#ffcc00}.mp3{background:#1c202e;border:1px solid #33384d;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}.wave{background:linear-gradient(135deg,#ffcc00,#ff6b00);color:#000;border-radius:24px;padding:22px;margin-bottom:18px}.wave h2{font-size:26px;font-weight:900}.wbtn{background:#000;color:#fff;border:none;padding:12px 24px;border-radius:99px;font-size:15px;font-weight:800;margin-top:12px}.sbar{display:flex;gap:8px;margin-bottom:16px}.sbar input{flex:1;background:#151825;border:1px solid #2a2f44;border-radius:14px;padding:12px;color:#fff;font-size:15px;outline:none}.sbar button{background:#ffcc00;color:#000;border:none;padding:0 18px;border-radius:14px;font-weight:800}.row{display:flex;align-items:center;gap:12px;background:#12151f;border-radius:16px;padding:10px;margin-bottom:10px}.row.on{outline:2px solid #ffcc00}.cov{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#22283a}.inf{flex:1;min-width:0}.tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ta{font-size:13px;color:#8a94ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini{position:fixed;left:12px;right:12px;bottom:76px;background:#1a1f2e;border:1px solid #33384d;border-radius:18px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:50}.mini img{width:42px;height:42px;border-radius:10px}.cb{background:#2a2f44;border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px}.cb.w{background:#ffcc00;color:#000;font-weight:900}.nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#0d1017;border-top:1px solid #1e2332;display:flex;justify-content:space-around;align-items:center;z-index:60}.ni{color:#8a94ab;font-size:12px;font-weight:700;text-align:center;padding:8px 20px}.ni.on{color:#ffcc00}.pg{display:none}.pg.on{display:block}</style></head><body><div class="top"><div class="logo">WaveMusic</div><label class="mp3">+ Свои MP3<input type="file" id="fIn" accept="audio/*" multiple hidden></label></div><div id="p1" class="pg on"><div class="wave"><h2>Моя волна</h2><div style="font-size:14px;margin-top:4px;opacity:.85">Настраивается под твой вкус</div><button class="wbtn" type="button" onclick="loadWave()">▶ Слушать</button></div><div id="lHome"></div></div><div id="p2" class="pg"><div class="sbar"><input id="qIn" placeholder="Исполнитель, трек..."><button type="button" onclick="doSearch()">Найти</button></div><div id="lSearch"></div></div><div id="p3" class="pg"><h3 style="margin-bottom:12px">❤️ Мне нравится</h3><div id="lFav"></div></div><div class="mini" id="mini"><img id="mCov" src=""><div class="inf"><div class="tt" id="mTit">—</div><div class="ta" id="mArt">—</div></div><button class="cb w" id="mPlay" type="button" onclick="togPlay()">▶</button><button class="cb" type="button" onclick="nextTr()">⏭</button></div><div class="nav"><div class="ni on" id="n1" onclick="goTab(1)">🌊<br>Главная</div><div class="ni" id="n2" onclick="goTab(2)">🔍<br>Поиск</div><div class="ni" id="n3" onclick="goTab(3)">❤️<br>Коллекция</div></div><audio id="au"></audio><script>var au=document.getElementById("au"),db={lHome:[],lSearch:[],lFav:JSON.parse(localStorage.getItem("ym_f")||"[]")},cl="lHome",ci=-1,Q=String.fromCharCode(39),SL=String.fromCharCode(47),P="https:"+SL+SL;function goTab(n){for(var i=1;i<=3;i++){document.getElementById("p"+i).className=i===n?"pg on":"pg";document.getElementById("n"+i).className=i===n?"ni on":"ni"}if(n===3)draw("lFav")}function loadWave(){dz("phonk","lHome",true)}function doSearch(){var q=document.getElementById("qIn").value.trim();if(q)dz(q,"lSearch",false)}async function natGet(url){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url});return typeof res.data==="string"?JSON.parse(res.data):res.data}var r=await fetch(url);return await r.json()}async function dz(q,t,ap){var b=document.getElementById(t);b.innerHTML="<div style=\"text-align:center;color:#8a94ab;padding:20px\">Ищем в сети...</div>";try{var j1=await natGet(atob("aHR0cHM6Ly9hcGkuamFtZW5kby5jb20vdjMuMC90cmFja3MvP2NsaWVudF9pZD01NmQzMGM5NSZmb3JtYXQ9anNvbiZsaW1pdD0zMCZzZWFyY2g9")+encodeURIComponent(q));var arr=(j1.results||[]).filter(function(x){return x.audio}).map(function(x){return{id:"jm_"+x.id,t:x.name,a:x.artist_name,c:x.image||"",u:x.audio}});if(!arr.length){var j2=await natGet(atob("aHR0cHM6Ly9pdHVuZXMuYXBwbGUuY29tL3NlYXJjaD8=")+"term="+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=25");arr=(j2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{id:"it_"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","400x400bb"),u:x.previewUrl}})}db[t]=arr;draw(t);if(ap&&arr.length)play(t,0)}catch(e){b.innerHTML="<div style=\"text-align:center;color:#8a94ab;padding:20px\">Ошибка сети: "+e.message+"</div>"}}document.getElementById("fIn").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);if(!fs.length)return;db.lHome=fs.map(function(f,i){return{id:"l"+Date.now()+i,t:f.name.replace(/\.[^/.]+$/,""),a:"MP3 с телефона",c:"",u:URL.createObjectURL(f),loc:true}}).concat(db.lHome);draw("lHome");play("lHome",0)};function draw(t){var b=document.getElementById(t),a=db[t];if(!a.length){b.innerHTML="<div style=\"text-align:center;color:#8a94ab;padding:20px\">Список пуст</div>";return}var aid=db[cl]&&db[cl][ci]?db[cl][ci].id:"",h="";for(var i=0;i<a.length;i++){var it=a[i],lk=db.lFav.some(function(f){return f.id===it.id});h+="<div class=\"row"+(it.id===aid?" on":"")+"\" onclick=\"play("+Q+t+Q+","+i+")\"><img class=\"cov\" src=\""+it.c+"\"><div class=\"inf\"><div class=\"tt\">"+it.t+"</div><div class=\"ta\">"+it.a+"</div></div>"+(it.loc?"":"<button style=\"background:none;border:none;font-size:20px\" onclick=\"event.stopPropagation();fav("+Q+t+Q+","+i+")\">"+(lk?"❤️":"🤍")+"</button>")+"</div>"}b.innerHTML=h}function play(t,i){var a=db[t];if(!a||i<0||i>=a.length)return;cl=t;ci=i;var it=a[i];au.src=it.u;au.play();document.getElementById("mini").style.display="flex";document.getElementById("mCov").src=it.c;document.getElementById("mTit").textContent=it.t;document.getElementById("mArt").textContent=it.a;document.getElementById("mPlay").textContent="⏸";draw(t)}function togPlay(){if(au.paused){au.play();document.getElementById("mPlay").textContent="⏸"}else{au.pause();document.getElementById("mPlay").textContent="▶"}}function nextTr(){if(db[cl].length)play(cl,(ci+1)%db[cl].length)}function fav(t,i){var it=db[t][i];if(!it||it.loc)return;var idx=-1;for(var k=0;k<db.lFav.length;k++)if(db.lFav[k].id===it.id)idx=k;idx>=0?db.lFav.splice(idx,1):db.lFav.unshift(it);localStorage.setItem("ym_f",JSON.stringify(db.lFav));draw(t)}au.onended=nextTr;dz("phonk","lHome",false);</script></body></html>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>WaveMusic</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#080a10;color:#fff;padding:16px 16px 150px;min-height:100vh;overflow-x:hidden}
+.glow{position:fixed;inset:-20%;background:radial-gradient(circle at 20% 15%,rgba(255,204,0,.18),transparent 45%),radial-gradient(circle at 80% 70%,rgba(124,58,237,.22),transparent 50%);filter:blur(50px);z-index:-1;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-size:24px;font-weight:900;background:linear-gradient(135deg,#ffcc00,#ff7b00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mp3{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}
+.wave{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffcc00,#ff5500);color:#000;border-radius:26px;padding:22px;margin-bottom:20px;box-shadow:0 16px 36px rgba(255,136,0,.28)}
+.wave h2{font-size:26px;font-weight:900}
+.wrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.wbtn{background:#000;color:#fff;border:none;padding:12px 24px;border-radius:99px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px}
+.eq i{width:4px;height:6px;background:#000;border-radius:2px;transition:.2s}
+.eq.run i{animation:eqb .6s infinite alternate}
+.eq.run i:nth-child(2){animation-delay:.15s}.eq.run i:nth-child(3){animation-delay:.3s}.eq.run i:nth-child(4){animation-delay:.45s}
+@keyframes eqb{to{height:22px}}
+.sec{font-size:18px;font-weight:800;margin-bottom:12px}
+.genres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.gcard{border-radius:18px;padding:14px;font-weight:800;font-size:15px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.15);transition:.15s}
+.gcard:active{transform:scale(.96)}
+.gcard span{display:block;font-size:11px;font-weight:600;opacity:.8;margin-top:2px}
+.sbar{display:flex;gap:8px;margin-bottom:16px}
+.sbar input{flex:1;background:#141824;border:1px solid #2a3046;border-radius:14px;padding:12px;color:#fff;font-size:15px;outline:none}
+.sbar button{background:#ffcc00;color:#000;border:none;padding:0 18px;border-radius:14px;font-weight:800}
+.row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px;margin-bottom:10px;transition:.15s}
+.row:active{transform:scale(.98)}
+.row.on{border-color:#ffcc00;background:rgba(255,204,0,.14)}
+.cov{width:50px;height:50px;border-radius:12px;object-fit:cover;background:#1e2436;flex-shrink:0}
+.inf{flex:1;min-width:0}
+.tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta{font-size:13px;color:#8e98b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mini{position:fixed;left:12px;right:12px;bottom:74px;background:rgba(22,27,42,.96);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:50;backdrop-filter:blur(20px)}
+.mini img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.cb{background:rgba(255,255,255,.12);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px}
+.cb.w{background:#ffcc00;color:#000;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#0b0e16;border-top:1px solid #1c2233;display:flex;justify-content:space-around;align-items:center;z-index:60}
+.ni{color:#8e98b0;font-size:11px;font-weight:700;text-align:center;padding:8px 20px}
+.ni.on{color:#ffcc00}
+.pg{display:none}.pg.on{display:block}
+.fp{position:fixed;inset:0;background:linear-gradient(180deg,#1c1635,#080a10);z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:24px 24px 36px}
+.fpcov{width:min(76vw,300px);height:min(76vw,300px);border-radius:26px;object-fit:cover;margin:0 auto;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.fpbtns{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.fpb{background:rgba(255,255,255,.12);border:none;color:#fff;width:48px;height:48px;border-radius:50%;font-size:20px}
+.fpb.big{width:70px;height:70px;background:#ffcc00;color:#000;font-size:26px;font-weight:900}
+input[type=range]{width:100%;accent-color:#ffcc00;height:5px}
+</style></head><body><div class="glow"></div>
+<div class="top"><div class="logo">WaveMusic</div><label class="mp3">+ Свои MP3<input type="file" id="fIn" accept="audio/*" multiple hidden></label></div>
+<div id="p1" class="pg on">
+  <div class="wave"><h2>Моя волна</h2><div style="font-size:13px;opacity:.85">Полные треки • Умный поток</div>
+    <div class="wrow"><button class="wbtn" type="button" onclick="loadWave()">▶ Слушать волну</button><div class="eq" id="eq"><i></i><i></i><i></i><i></i></div></div>
+  </div>
+  <div class="sec">Подборки по жанрам</div>
+  <div class="genres">
+    <div class="gcard" style="background:linear-gradient(135deg,#dc2626,#7f1d1d)" onclick="pickGenre('phonk')">🔥 Фонк / Зал<span>Мощный бас и драйв</span></div>
+    <div class="gcard" style="background:linear-gradient(135deg,#7c3aed,#3b0764)" onclick="pickGenre('hiphop')">🎤 Хип-хоп<span>Биты и флоу</span></div>
+    <div class="gcard" style="background:linear-gradient(135deg,#0284c7,#1e3a8a)" onclick="pickGenre('electronic')">⚡ Электроника<span>Синты и энергия</span></div>
+    <div class="gcard" style="background:linear-gradient(135deg,#d97706,#78350f)" onclick="pickGenre('rock')">🎸 Рок<span>Гитары и драйв</span></div>
+    <div class="gcard" style="background:linear-gradient(135deg,#059669,#064e3b)" onclick="pickGenre('chillout')">🌙 Чилл / Ночь<span>Для отдыха и дороги</span></div>
+    <div class="gcard" style="background:linear-gradient(135deg,#db2777,#831843)" onclick="pickGenre('lofi')">🎧 Лоу-фай<span>Фокус и учёба</span></div>
+  </div>
+  <div class="sec" id="homeTitle">Сейчас в потоке</div>
+  <div id="lHome"></div>
+</div>
+<div id="p2" class="pg"><div class="sbar"><input id="qIn" placeholder="Исполнитель, трек или стиль..."><button type="button" onclick="doSearch()">Найти</button></div><div id="lSearch"></div></div>
+<div id="p3" class="pg"><div class="sec">❤️ Моя коллекция</div><div id="lFav"></div></div>
+<div class="mini" id="mini"><img id="mCov" src=""><div class="inf" onclick="document.getElementById('fp').style.display='flex'"><div class="tt" id="mTit">—</div><div class="ta" id="mArt">—</div></div><button class="cb w" id="mPlay" type="button" onclick="togPlay()">▶</button><button class="cb" type="button" onclick="nextTr()">⏭</button></div>
+<div class="nav"><div class="ni on" id="n1" onclick="goTab(1)">🌊<br>Главная</div><div class="ni" id="n2" onclick="goTab(2)">🔍<br>Поиск</div><div class="ni" id="n3" onclick="goTab(3)">❤️<br>Коллекция</div></div>
+<div class="fp" id="fp">
+  <div style="display:flex;justify-content:space-between;align-items:center"><button class="cb" type="button" onclick="document.getElementById('fp').style.display='none'">⌄</button><span style="font-size:12px;color:#8e98b0;font-weight:800">СЕЙЧАС ИГРАЕТ</span><button class="cb" id="fpFav" type="button" onclick="favCur()">🤍</button></div>
+  <img id="fCov" class="fpcov" src="">
+  <div>
+    <div style="font-size:22px;font-weight:900;margin-bottom:4px" id="fTit">—</div>
+    <div style="font-size:15px;color:#8e98b0;margin-bottom:18px" id="fArt">—</div>
+    <input type="range" id="fSeek" value="0" oninput="if(au.duration)au.currentTime=this.value/100*au.duration">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8e98b0;margin-top:6px"><span id="fCur">0:00</span><span id="fDur">0:00</span></div>
+    <div class="fpbtns">
+      <button class="fpb" id="btnShuf" type="button" onclick="togShuf()">🔀</button>
+      <button class="fpb" type="button" onclick="prevTr()">⏮</button>
+      <button class="fpb big" id="fPlay" type="button" onclick="togPlay()">▶</button>
+      <button class="fpb" type="button" onclick="nextTr()">⏭</button>
+      <button class="fpb" id="btnRep" type="button" onclick="togRep()">🔁</button>
+    </div>
+  </div>
+</div>
+<audio id="au"></audio><script>
+var au=document.getElementById("au"),db={lHome:[],lSearch:[],lFav:JSON.parse(localStorage.getItem("ym_f")||"[]")},cl="lHome",ci=-1,curGenre="phonk",shuf=false,rep=false,Q=String.fromCharCode(39);
+var U_JM=atob("aHR0cHM6Ly9hcGkuamFtZW5kby5jb20vdjMuMC90cmFja3MvP2NsaWVudF9pZD01NmQzMGM5NSZmb3JtYXQ9anNvbiZsaW1pdD0zMCZhdWRpb2Zvcm1hdD1tcDIm");
+var U_IT=atob("aHR0cHM6Ly9pdHVuZXMuYXBwbGUuY29tL3NlYXJjaD8=");
+function goTab(n){for(var i=1;i<=3;i++){document.getElementById("p"+i).className=i===n?"pg on":"pg";document.getElementById("n"+i).className=i===n?"ni on":"ni"}if(n===3)draw("lFav")}
+function pickGenre(g){curGenre=g;document.getElementById("homeTitle").textContent="Подборка: "+g.toUpperCase();loadMusic(g,"lHome",true,true)}
+function loadWave(){loadMusic(curGenre,"lHome",true,true)}
+function doSearch(){var q=document.getElementById("qIn").value.trim();if(q)loadMusic(q,"lSearch",false,false)}
+async function natGet(url){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url});return typeof res.data==="string"?JSON.parse(res.data):res.data}var r=await fetch(url);return await r.json()}
+async function loadMusic(q,t,ap,byTag){var b=document.getElementById(t);b.innerHTML="<div style=\"text-align:center;color:#8e98b0;padding:20px\">Загружаем полные треки...</div>";try{var param=byTag?"tags="+encodeURIComponent(q):"search="+encodeURIComponent(q);var j1=await natGet(U_JM+param);var arr=(j1.results||[]).filter(function(x){return x.audio}).map(function(x){return{id:"jm_"+x.id,t:x.name,a:x.artist_name,c:x.image||"",u:x.audio}});if(!arr.length){var j2=await natGet(U_IT+"term="+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=25");arr=(j2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{id:"it_"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","600x600bb"),u:x.previewUrl}})}db[t]=arr;draw(t);if(ap&&arr.length)play(t,0)}catch(e){b.innerHTML="<div style=\"text-align:center;color:#8e98b0;padding:20px\">Ошибка сети: "+e.message+"</div>"}}
+document.getElementById("fIn").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);if(!fs.length)return;db.lHome=fs.map(function(f,i){return{id:"l"+Date.now()+i,t:f.name.replace(/\.[^/.]+$/,""),a:"MP3 с телефона",c:"",u:URL.createObjectURL(f),loc:true}}).concat(db.lHome);draw("lHome");play("lHome",0)};
+function draw(t){var b=document.getElementById(t),a=db[t];if(!a.length){b.innerHTML="<div style=\"text-align:center;color:#8e98b0;padding:20px\">Ничего не найдено</div>";return}var aid=db[cl]&&db[cl][ci]?db[cl][ci].id:"",h="";for(var i=0;i<a.length;i++){var it=a[i],lk=db.lFav.some(function(f){return f.id===it.id});h+="<div class=\"row"+(it.id===aid?" on":"")+"\" onclick=\"play("+Q+t+Q+","+i+")\"><img class=\"cov\" src=\""+it.c+"\"><div class=\"inf\"><div class=\"tt\">"+it.t+"</div><div class=\"ta\">"+it.a+"</div></div>"+(it.loc?"":"<button style=\"background:none;border:none;font-size:20px\" onclick=\"event.stopPropagation();fav("+Q+t+Q+","+i+")\">"+(lk?"❤️":"🤍")+"</button>")+"</div>"}b.innerHTML=h}
+function play(t,i){var a=db[t];if(!a||i<0||i>=a.length)return;cl=t;ci=i;var it=a[i];au.src=it.u;au.play();document.getElementById("mini").style.display="flex";document.getElementById("mCov").src=it.c;document.getElementById("mTit").textContent=it.t;document.getElementById("mArt").textContent=it.a;document.getElementById("fCov").src=it.c;document.getElementById("fTit").textContent=it.t;document.getElementById("fArt").textContent=it.a;syncUI();draw(t)}
+function togPlay(){if(au.paused)au.play();else au.pause();syncUI()}
+function nextTr(){var len=db[cl].length;if(!len)return;var ni=shuf?Math.floor(Math.random()*len):(ci+1)%len;play(cl,ni)}
+function prevTr(){var len=db[cl].length;if(len)play(cl,(ci-1+len)%len)}
+function togShuf(){shuf=!shuf;document.getElementById("btnShuf").style.background=shuf?"#ffcc00":"rgba(255,255,255,.12)";document.getElementById("btnShuf").style.color=shuf?"#000":"#fff"}
+function togRep(){rep=!rep;au.loop=rep;document.getElementById("btnRep").style.background=rep?"#ffcc00":"rgba(255,255,255,.12)";document.getElementById("btnRep").style.color=rep?"#000":"#fff"}
+function fav(t,i){var it=db[t][i];if(!it||it.loc)return;var idx=-1;for(var k=0;k<db.lFav.length;k++)if(db.lFav[k].id===it.id)idx=k;idx>=0?db.lFav.splice(idx,1):db.lFav.unshift(it);localStorage.setItem("ym_f",JSON.stringify(db.lFav));syncUI();draw(t)}
+function favCur(){if(ci>=0)fav(cl,ci)}
+function syncUI(){var p=!au.paused;document.getElementById("mPlay").textContent=p?"⏸":"▶";document.getElementById("fPlay").textContent=p?"⏸":"▶";document.getElementById("eq").className=p?"eq run":"eq";var c=db[cl]&&db[cl][ci];document.getElementById("fpFav").textContent=(c&&db.lFav.some(function(f){return f.id===c.id}))?"❤️":"🤍"}
+function fmt(s){if(!s||isNaN(s))return"0:00";var m=Math.floor(s/60),sc=Math.floor(s%60);return m+":"+(sc<10?"0":"")+sc}
+au.ontimeupdate=function(){if(au.duration){document.getElementById("fSeek").value=(au.currentTime/au.duration)*100;document.getElementById("fCur").textContent=fmt(au.currentTime);document.getElementById("fDur").textContent=fmt(au.duration)}};
+au.onended=nextTr;au.onplay=syncUI;au.onpause=syncUI;loadMusic("phonk","lHome",false,true);
+</script></body></html>
