@@ -1,0 +1,41 @@
+name: Build WaveMusic APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build APK
+        run: |
+          pip install pillow
+          printf '{"name":"wavemusic","version":"1.0.0"}' > package.json
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          printf '{"appId":"ru.wave.music","appName":"WaveMusic","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
+          npx cap add android
+          python3 -c '
+          from PIL import Image, ImageDraw
+          for d, sz in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              im = Image.new("RGBA", (sz, sz), (12, 16, 32, 255))
+              dr = ImageDraw.Draw(im)
+              dr.ellipse([sz*0.1, sz*0.1, sz*0.9, sz*0.9], fill=(99, 102, 241, 255))
+              dr.ellipse([sz*0.25, sz*0.25, sz*0.75, sz*0.75], fill=(6, 182, 212, 255))
+              dr.polygon([(sz*0.43, sz*0.35), (sz*0.43, sz*0.65), (sz*0.67, sz*0.5)], fill=(255, 255, 255, 255))
+              im.save(f"android/app/src/main/res/{d}/ic_launcher.png")
+              im.save(f"android/app/src/main/res/{d}/ic_launcher_round.png")
+          '
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../WaveMusic.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: WaveMusic v1.0.${{ github.run_number }}
+          files: WaveMusic.apk
