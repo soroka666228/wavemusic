@@ -19,7 +19,7 @@ jobs:
           pip install pillow
           printf '{"name":"wavemusic","version":"1.0.0"}' > package.json
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          printf '{"appId":"ru.wave.music","appName":"WaveMusic","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
+          printf '{"appId":"ru.wave.music","appName":"WaveMusic","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
           python3 -c '
           from PIL import Image, ImageDraw
