@@ -1,78 +1,252 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>WaveMusic</title><style>
-:root{--bg:#07090f;--card:rgba(255,255,255,.08);--brd:rgba(255,255,255,.15);--ac:#ff3b5c;--ac2:#7c3aed;--txt:#fff;--mut:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--txt);min-height:100vh;padding:16px 16px 150px}
-.glow{position:fixed;inset:-20%;background:radial-gradient(circle at 25% 15%,rgba(255,59,92,.25),transparent 45%),radial-gradient(circle at 80% 70%,rgba(124,58,237,.25),transparent 50%);filter:blur(50px);z-index:-1;pointer-events:none}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 16px}
-.logo{font-size:24px;font-weight:900;background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.mp3{background:var(--card);border:1px solid var(--brd);color:#fff;padding:9px 15px;border-radius:99px;font-size:13px;font-weight:600}
-.hero{border-radius:26px;padding:22px 20px;margin-bottom:18px;background:linear-gradient(135deg,rgba(255,59,92,.28),rgba(124,58,237,.28));border:1px solid rgba(255,255,255,.22)}
-.hero h2{font-size:24px;font-weight:900;margin-bottom:4px}
-.hero p{font-size:13px;color:rgba(255,255,255,.75);margin-bottom:16px}
-.wbtn{background:#fff;color:#07090f;border:none;padding:12px 22px;border-radius:99px;font-size:15px;font-weight:800}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
-.chip{background:var(--card);border:1px solid var(--brd);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
-.chip.on{background:var(--ac);border-color:var(--ac)}
-.sbar{display:flex;gap:8px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:6px 12px;margin-bottom:16px}
-.sbar input{flex:1;background:none;border:none;color:#fff;font-size:15px;outline:none}
-.sbar button{background:var(--ac);border:none;color:#fff;font-weight:700;padding:8px 16px;border-radius:12px}
-.list{display:flex;flex-direction:column;gap:10px}
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:10px}
-.row.on{border-color:var(--ac);background:rgba(255,59,92,.16)}
-.cov{width:50px;height:50px;border-radius:13px;object-fit:cover;background:#1e293b;flex-shrink:0}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WaveMusic</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#070910;color:#fff;min-height:100vh;padding:16px 16px 150px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.logo{font-size:24px;font-weight:900;color:#ff3b5c}
+.btn-mp3{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}
+.hero{background:linear-gradient(135deg,#ff3b5c,#6d28d9);border-radius:24px;padding:20px;margin-bottom:16px}
+.hero h2{font-size:24px;font-weight:900;margin-bottom:6px}
+.wbtn{background:#fff;color:#000;border:none;padding:12px 22px;border-radius:99px;font-size:15px;font-weight:800;margin-top:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.chip{background:rgba(255,255,255,.1);border:none;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.on{background:#ff3b5c}
+.sbar{display:flex;gap:8px;margin-bottom:14px}
+.sbar input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;color:#fff;font-size:15px;outline:none}
+.sbar button{background:#ff3b5c;border:none;color:#fff;padding:0 18px;border-radius:14px;font-weight:800}
+.row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:16px;padding:10px;margin-bottom:10px}
+.row.on{outline:2px solid #ff3b5c;background:rgba(255,59,92,.18)}
+.cov{width:50px;height:50px;border-radius:12px;object-fit:cover;background:#1e293b}
 .inf{flex:1;min-width:0}
 .tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ta{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lk{background:none;border:none;font-size:20px;padding:6px;color:#fff}
-.mini{position:fixed;left:12px;right:12px;bottom:76px;background:rgba(16,20,34,.96);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:40}
-.mini img{width:44px;height:44px;border-radius:12px;object-fit:cover}
-.cb{background:rgba(255,255,255,.14);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px}
-.cb.w{background:#fff;color:#07090f;font-weight:900}
-.nav{position:fixed;left:0;right:0;bottom:0;height:66px;background:rgba(10,13,22,.96);border-top:1px solid var(--brd);display:flex;justify-content:space-around;align-items:center;z-index:45}
-.ni{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:11px;font-weight:600;padding:8px 16px}
-.ni.on{color:var(--ac)}
-.ni b{font-size:20px}
-.fp{position:fixed;inset:0;background:linear-gradient(180deg,#1a1230,#07090f);z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:24px 24px 36px}
-.fpcov{width:min(76vw,300px);height:min(76vw,300px);border-radius:26px;object-fit:cover;margin:0 auto}
-.fpbtns{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:14px}
-.fpb{background:rgba(255,255,255,.14);border:none;color:#fff;width:54px;height:54px;border-radius:50%;font-size:22px}
-.fpb.big{width:72px;height:72px;background:#fff;color:#07090f;font-size:28px}
-input[type=range]{width:100%;accent-color:var(--ac);height:5px}
+.ta{font-size:13px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{position:fixed;left:12px;right:12px;bottom:74px;background:#15192b;border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:50}
+.mini img{width:42px;height:42px;border-radius:10px}
+.cb{background:rgba(255,255,255,.15);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px}
+.cb.w{background:#fff;color:#000;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#0d101d;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-around;align-items:center;z-index:60}
+.ni{color:#94a3b8;font-size:12px;font-weight:700;text-align:center;padding:8px 20px}
+.ni.on{color:#ff3b5c}
 .pg{display:none}.pg.on{display:block}
-</style></head><body><div class="glow"></div>
-<div class="top"><div class="logo">WaveMusic</div><label class="mp3">+ Свои MP3<input type="file" id="fIn" accept="audio/*" multiple hidden></label></div>
-<div id="p1" class="pg on"><div class="hero"><h2>Моя волна</h2><p>Бесконечный поток под твой вайб</p><button class="wbtn" id="btnWave">▶ Запустить волну</button></div>
-<div class="chips"><div class="chip on" data-q="phonk">🔥 Фонк</div><div class="chip" data-q="russian rap">🎤 Русский рэп</div><div class="chip" data-q="pop">✨ Поп</div><div class="chip" data-q="rock">⚡ Рок</div></div>
-<div class="list" id="lHome"></div></div>
-<div id="p2" class="pg"><div class="sbar"><input id="qIn" placeholder="Исполнитель или трек..."><button id="btnFind">Найти</button></div><div class="list" id="lSearch"></div></div>
-<div id="p3" class="pg"><div style="font-size:18px;font-weight:800;margin-bottom:12px">❤️ Любимое (<span id="fCnt">0</span>)</div><div class="list" id="lFav"></div></div>
-<div class="mini" id="mini"><img id="mCov"><div class="inf" id="mOpen"><div class="tt" id="mTit">—</div><div class="ta" id="mArt">—</div></div><button class="cb w" id="mPlay">▶</button><button class="cb" id="mNext">⏭</button></div>
-<div class="nav"><div class="ni on" data-p="1"><b>🌊</b>Главная</div><div class="ni" data-p="2"><b>🔍</b>Поиск</div><div class="ni" data-p="3"><b>❤️</b>Коллекция</div></div>
-<div class="fp" id="fp"><div style="display:flex;justify-content:space-between;align-items:center"><button class="cb" id="fpClose">⌄</button><span style="font-size:12px;color:var(--mut);font-weight:700">СЕЙЧАС ИГРАЕТ</span><button class="cb" id="fpFav">🤍</button></div>
-<img id="fCov" class="fpcov"><div><div style="font-size:22px;font-weight:900;margin-bottom:4px" id="fTit">—</div><div style="font-size:15px;color:var(--mut);margin-bottom:18px" id="fArt">—</div>
-<input type="range" id="fSeek" value="0"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px"><span id="fCur">0:00</span><span id="fDur">0:00</span></div>
-<div class="fpbtns"><button class="fpb" id="fPrev">⏮</button><button class="fpb big" id="fPlay">▶</button><button class="fpb" id="fNext">⏭</button></div></div></div>
-<audio id="au"></audio><script>
-const au=document.getElementById('au'),S=String.fromCharCode(47),P='https:'+S+S;
-let lists={lHome:[],lSearch:[],lFav:JSON.parse(localStorage.getItem('wm_f')||'[]')},curList='lHome',curIdx=-1,mood='phonk';
-document.getElementById('fCnt').textContent=lists.lFav.length;
-document.querySelectorAll('.ni').forEach(el=>el.onclick=()=>{document.querySelectorAll('.ni,.pg').forEach(x=>x.classList.remove('on'));el.classList.add('on');document.getElementById('p'+el.dataset.p).classList.add('on');if(el.dataset.p==='3')draw('lFav')});
-document.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));el.classList.add('on');mood=el.dataset.q;loadTracks(mood,'lHome',true)});
-document.getElementById('btnWave').onclick=()=>loadTracks(mood,'lHome',true);
-document.getElementById('btnFind').onclick=()=>{const v=document.getElementById('qIn').value.trim();if(v)loadTracks(v,'lSearch',false)};
-document.getElementById('qIn').onkeydown=e=>{if(e.key==='Enter')document.getElementById('btnFind').click()};
-async function loadTracks(q,t,ap){const b=document.getElementById(t);b.innerHTML='<div style="text-align:center;color:var(--mut);padding:20px">Загрузка...</div>';try{const u=P+'://apple.com'+S+'search?term='+encodeURIComponent(q)+'&media=music&entity=song&limit=25';const r=await fetch(u);const j=await r.json();lists[t]=(j.results||[]).filter(x=>x.previewUrl).map(x=>({id:String(x.trackId),t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace('100x100bb','600x600bb'),u:x.previewUrl}));draw(t);if(ap&&lists[t].length)play(t,0)}catch{b.innerHTML='<div style="text-align:center;color:var(--mut);padding:20px">Нет сети. Нажми + Свои MP3</div>'}}
-document.getElementById('fIn').onchange=e=>{const fs=Array.from(e.target.files);if(!fs.length)return;const def=P+'placehold.co'+S+'600x600'+S+'1e1b4b'+S+'ff3b5c?text=MP3';lists.lHome=[...fs.map((f,i)=>({id:'l'+Date.now()+i,t:f.name.replace(/\.[^/.]+$/,''),a:'MP3 с телефона',c:def,u:URL.createObjectURL(f),loc:true})),...lists.lHome];draw('lHome');play('lHome',0)};
-function draw(t){const b=document.getElementById(t),arr=lists[t];document.getElementById('fCnt').textContent=lists.lFav.length;if(!arr.length){b.innerHTML='<div style="text-align:center;color:var(--mut);padding:20px">Пусто</div>';return}const aid=(lists[curList]||[])[curIdx]?.id;b.innerHTML='';arr.forEach((it,i)=>{const r=document.createElement('div');r.className='row'+(it.id===aid?' on':'');r.innerHTML='<img class="cov" src="'+it.c+'"><div class="inf"><div class="tt">'+it.t+'</div><div class="ta">'+it.a+'</div></div>';r.onclick=()=>play(t,i);if(!it.loc){const btn=document.createElement('button');btn.className='lk';btn.textContent=lists.lFav.some(f=>f.id===it.id)?'❤️':'🤍';btn.onclick=ev=>{ev.stopPropagation();toggleFav(it);draw(t)};r.appendChild(btn)}b.appendChild(r)})}
-function play(t,i){const arr=lists[t];if(!arr||i<0||i>=arr.length)return;curList=t;curIdx=i;const it=arr[i];au.src=it.u;au.play().catch(()=>{});document.getElementById('mini').style.display='flex';document.getElementById('mCov').src=it.c;document.getElementById('mTit').textContent=it.t;document.getElementById('mArt').textContent=it.a;document.getElementById('fCov').src=it.c;document.getElementById('fTit').textContent=it.t;document.getElementById('fArt').textContent=it.a;sync();draw(t)}
-function toggleFav(it){if(!it||it.loc)return;const i=lists.lFav.findIndex(f=>f.id===it.id);i>=0?lists.lFav.splice(i,1):lists.lFav.unshift(it);localStorage.setItem('wm_f',JSON.stringify(lists.lFav));sync()}
-function sync(){const ic=au.paused?'▶':'⏸';document.getElementById('mPlay').textContent=ic;document.getElementById('fPlay').textContent=ic;const c=(lists[curList]||[])[curIdx];document.getElementById('fpFav').textContent=(c&&lists.lFav.some(f=>f.id===c.id))?'❤️':'🤍'}
-document.getElementById('mPlay').onclick=()=>{au.paused?au.play():au.pause();sync()};document.getElementById('fPlay').onclick=()=>{au.paused?au.play():au.pause();sync()};
-document.getElementById('mNext').onclick=()=>play(curList,(curIdx+1)%lists[curList].length);document.getElementById('fNext').onclick=()=>play(curList,(curIdx+1)%lists[curList].length);
-document.getElementById('fPrev').onclick=()=>play(curList,(curIdx-1+lists[curList].length)%lists[curList].length);
-document.getElementById('mOpen').onclick=()=>document.getElementById('fp').style.display='flex';document.getElementById('fpClose').onclick=()=>document.getElementById('fp').style.display='none';
-document.getElementById('fpFav').onclick=()=>{toggleFav((lists[curList]||[])[curIdx]);draw(curList)};
-document.getElementById('fSeek').oninput=e=>{if(au.duration)au.currentTime=(e.target.value/100)*au.duration};
-function fmt(s){if(!s||isNaN(s))return'0:00';const m=Math.floor(s/60),sc=Math.floor(s%60);return m+':'+(sc<10?'0':'')+sc}
-au.ontimeupdate=()=>{if(au.duration){document.getElementById('fSeek').value=(au.currentTime/au.duration)*100;document.getElementById('fCur').textContent=fmt(au.currentTime);document.getElementById('fDur').textContent=fmt(au.duration)}};
-au.onended=()=>play(curList,(curIdx+1)%lists[curList].length);au.onplay=sync;au.onpause=sync;loadTracks('phonk','lHome',false);
+.fp{position:fixed;inset:0;background:#0b0e1a;z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:24px}
+.fpcov{width:280px;height:280px;border-radius:24px;margin:0 auto;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">WaveMusic</div>
+  <label class="btn-mp3">+ Свои MP3<input type="file" id="fIn" accept="audio/*" multiple hidden></label>
+</div>
+
+<div id="p1" class="pg on">
+  <div class="hero">
+    <h2>Моя волна</h2>
+    <div style="font-size:13px;opacity:.85">Бесконечный поток музыки</div>
+    <button class="wbtn" type="button" onclick="runWave()">▶ Запустить волну</button>
+  </div>
+  <div class="chips">
+    <button class="chip on" type="button" onclick="setMood(this,'phonk')">🔥 Фонк</button>
+    <button class="chip" type="button" onclick="setMood(this,'russian rap')">🎤 Русский рэп</button>
+    <button class="chip" type="button" onclick="setMood(this,'pop')">✨ Поп</button>
+    <button class="chip" type="button" onclick="setMood(this,'rock')">⚡ Рок</button>
+  </div>
+  <div id="lHome"></div>
+</div>
+
+<div id="p2" class="pg">
+  <div class="sbar">
+    <input id="qIn" placeholder="Поиск трека или артиста...">
+    <button type="button" onclick="doSearch()">Найти</button>
+  </div>
+  <div id="lSearch"></div>
+</div>
+
+<div id="p3" class="pg">
+  <h3 style="margin-bottom:12px">❤️ Любимое</h3>
+  <div id="lFav"></div>
+</div>
+
+<div class="mini" id="mini">
+  <img id="mCov" src="">
+  <div class="inf" onclick="document.getElementById('fp').style.display='flex'">
+    <div class="tt" id="mTit">—</div>
+    <div class="ta" id="mArt">—</div>
+  </div>
+  <button class="cb w" id="mPlay" type="button" onclick="togPlay()">▶</button>
+  <button class="cb" type="button" onclick="nextTr()">⏭</button>
+</div>
+
+<div class="nav">
+  <div class="ni on" id="n1" onclick="goTab(1)">🌊<br>Главная</div>
+  <div class="ni" id="n2" onclick="goTab(2)">🔍<br>Поиск</div>
+  <div class="ni" id="n3" onclick="goTab(3)">❤️<br>Любимое</div>
+</div>
+
+<div class="fp" id="fp">
+  <div style="display:flex;justify-content:space-between">
+    <button class="cb" type="button" onclick="document.getElementById('fp').style.display='none'">⌄</button>
+    <span>ПЛЕЕР</span>
+    <button class="cb" id="fpFav" type="button" onclick="favCur()">🤍</button>
+  </div>
+  <img id="fCov" class="fpcov" src="">
+  <div>
+    <h2 id="fTit" style="margin-bottom:4px">—</h2>
+    <div id="fArt" style="color:#94a3b8;margin-bottom:16px">—</div>
+    <input type="range" id="fSeek" value="0" style="width:100%" oninput="if(au.duration)au.currentTime=this.value/100*au.duration">
+    <div style="display:flex;justify-content:center;gap:24px;margin-top:20px">
+      <button class="cb" type="button" onclick="prevTr()">⏮</button>
+      <button class="cb w" id="fPlay" type="button" onclick="togPlay()">▶</button>
+      <button class="cb" type="button" onclick="nextTr()">⏭</button>
+    </div>
+  </div>
+</div>
+
+<audio id="au"></audio>
+
+<script>
+var au = document.getElementById('au');
+var db = { lHome: [], lSearch: [], lFav: JSON.parse(localStorage.getItem('wm_fav') || '[]') };
+var curList = 'lHome', curIdx = -1, curMood = 'phonk';
+
+function goTab(n) {
+  for (var i = 1; i <= 3; i++) {
+    document.getElementById('p' + i).className = (i === n) ? 'pg on' : 'pg';
+    document.getElementById('n' + i).className = (i === n) ? 'ni on' : 'ni';
+  }
+  if (n === 3) drawList('lFav');
+}
+
+function setMood(el, q) {
+  var all = document.querySelectorAll('.chip');
+  for (var i = 0; i < all.length; i++) all[i].className = 'chip';
+  el.className = 'chip on';
+  curMood = q;
+  dzSearch(q, 'lHome', true);
+}
+
+function runWave() {
+  dzSearch(curMood, 'lHome', true);
+}
+
+function doSearch() {
+  var q = document.getElementById('qIn').value.trim();
+  if (q) dzSearch(q, 'lSearch', false);
+}
+
+function dzSearch(q, target, autoPlay) {
+  var box = document.getElementById(target);
+  box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px">Ищем треки...</div>';
+  var cbName = 'dz_cb_' + Date.now();
+  window[cbName] = function(res) {
+    delete window[cbName];
+    var arr = (res && res.data) ? res.data : [];
+    db[target] = arr.filter(function(x){ return x.preview; }).map(function(x){
+      return {
+        id: String(x.id),
+        t: x.title,
+        a: x.artist ? x.artist.name : 'Artist',
+        c: (x.album && x.album.cover_big) ? x.album.cover_big : '',
+        u: x.preview
+      };
+    });
+    drawList(target);
+    if (autoPlay && db[target].length > 0) playItem(target, 0);
+  };
+  var s = document.createElement('script');
+  var sl = String.fromCharCode(47);
+  s.src = 'https:' + sl + sl + '://deezer.com' + sl + 'search?q=' + encodeURIComponent(q) + '&output=jsonp&callback=' + cbName;
+  s.onerror = function() {
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px">Нет доступа к сети. Нажми «+ Свои MP3» сверху!</div>';
+  };
+  document.body.appendChild(s);
+}
+
+document.getElementById('fIn').onchange = function(e) {
+  var fs = Array.prototype.slice.call(e.target.files);
+  if (!fs.length) return;
+  var loc = fs.map(function(f, i) {
+    return {
+      id: 'loc_' + Date.now() + '_' + i,
+      t: f.name.replace(/\.[^/.]+$/, ''),
+      a: 'MP3 с телефона',
+      c: '',
+      u: URL.createObjectURL(f),
+      loc: true
+    };
+  });
+  db.lHome = loc.concat(db.lHome);
+  drawList('lHome');
+  playItem('lHome', 0);
+};
+
+function drawList(target) {
+  var box = document.getElementById(target);
+  var arr = db[target];
+  if (!arr.length) {
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px">Список пуст</div>';
+    return;
+  }
+  var actId = (db[curList] && db[curList][curIdx]) ? db[curList][curIdx].id : '';
+  var html = '';
+  for (var i = 0; i < arr.length; i++) {
+    var it = arr[i];
+    var liked = db.lFav.some(function(f){ return f.id === it.id; });
+    html += '<div class="row' + (it.id === actId ? ' on' : '') + '" onclick="playItem(\'' + target + '\',' + i + ')">' +
+      '<img class="cov" src="' + it.c + '">' +
+      '<div class="inf"><div class="tt">' + it.t + '</div><div class="ta">' + it.a + '</div></div>' +
+      (it.loc ? '' : '<button style="background:none;border:none;font-size:20px;padding:6px" type="button" onclick="event.stopPropagation();togFav(\'' + target + '\',' + i + ')">' + (liked ? '❤️' : '🤍') + '</button>') +
+      '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function playItem(target, i) {
+  var arr = db[target];
+  if (!arr || i < 0 || i >= arr.length) return;
+  curList = target;
+  curIdx = i;
+  var it = arr[i];
+  au.src = it.u;
+  au.play();
+  document.getElementById('mini').style.display = 'flex';
+  document.getElementById('mCov').src = it.c;
+  document.getElementById('mTit').textContent = it.t;
+  document.getElementById('mArt').textContent = it.a;
+  document.getElementById('fCov').src = it.c;
+document.getElementById('fTit').textContent = it.t;
+document.getElementById('fArt').textContent = it.a;
+document.getElementById('mPlay').textContent = '⏸';
+document.getElementById('fPlay').textContent = '⏸';
+drawList(target);
+}
+function togPlay() {
+if (au.paused) { au.play(); document.getElementById('mPlay').textContent = '⏸'; document.getElementById('fPlay').textContent = '⏸'; }
+else { au.pause(); document.getElementById('mPlay').textContent = '▶'; document.getElementById('fPlay').textContent = '▶'; }
+}
+function nextTr() { if (db[curList].length) playItem(curList, (curIdx + 1) % db[curList].length); }
+function prevTr() { if (db[curList].length) playItem(curList, (curIdx - 1 + db[curList].length) % db[curList].length); }
+function togFav(target, i) {
+var it = db[target][i];
+if (!it || it.loc) return;
+var idx = -1;
+for (var k = 0; k < db.lFav.length; k++) if (db.lFav[k].id === it.id) idx = k;
+if (idx >= 0) db.lFav.splice(idx, 1);
+else db.lFav.unshift(it);
+localStorage.setItem('wm_fav', JSON.stringify(db.lFav));
+drawList(target);
+}
+function favCur() {
+if (curIdx >= 0) togFav(curList, curIdx);
+}
+au.ontimeupdate = function() {
+if (au.duration) document.getElementById('fSeek').value = (au.currentTime / au.duration) * 100;
+};
+au.onended = nextTr;
+dzSearch('phonk', 'lHome', false);
+
+
