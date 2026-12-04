@@ -5,297 +5,283 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>WaveMusic</title>
 <style>
-:root{--bg:#07090f;--card:rgba(255,255,255,.07);--brd:rgba(255,255,255,.14);--ac:#ff3b5c;--ac2:#7c3aed;--txt:#ffffff;--mut:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:var(--bg);color:var(--txt);min-height:100vh;padding:env(safe-area-inset-top,14px) 16px 150px;overflow-x:hidden}
-.ambient{position:fixed;inset:-20%;background:radial-gradient(circle at 30% 15%,rgba(255,59,92,.25),transparent 45%),radial-gradient(circle at 80% 65%,rgba(124,58,237,.25),transparent 50%);filter:blur(50px);z-index:-1;pointer-events:none}
-.top-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 0 18px}
-.brand{font-size:24px;font-weight:900;letter-spacing:-.6px;display:flex;align-items:center;gap:8px}
-.brand span{background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.upload-pill{background:var(--card);border:1px solid var(--brd);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600;backdrop-filter:blur(20px);cursor:pointer}
-.wave-hero{position:relative;overflow:hidden;border-radius:28px;padding:24px 20px;margin-bottom:22px;background:linear-gradient(135deg,rgba(255,59,92,.28),rgba(124,58,237,.28));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(24px);box-shadow:0 20px 40px rgba(0,0,0,.45)}
-.wave-hero h2{font-size:26px;font-weight:900;margin-bottom:4px}
-.wave-hero p{font-size:13px;color:rgba(255,255,255,.75);margin-bottom:18px}
-.wave-actions{display:flex;align-items:center;gap:12px}
-.play-wave{background:#fff;color:#07090f;border:none;padding:12px 24px;border-radius:99px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 24px rgba(255,255,255,.25)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px;scrollbar-width:none}
-.chip{background:var(--card);border:1px solid var(--brd);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:.2s}
-.chip.active{background:var(--ac);border-color:var(--ac);box-shadow:0 4px 16px rgba(255,59,92,.4)}
-.search-wrap{display:flex;gap:8px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:6px 12px;margin-bottom:18px;backdrop-filter:blur(20px)}
-.search-wrap input{flex:1;background:none;border:none;color:#fff;font-size:15px;outline:none;padding:6px 4px}
-.search-wrap button{background:var(--ac);border:none;color:#fff;font-weight:700;padding:8px 16px;border-radius:12px;cursor:pointer}
-.sec-title{font-size:18px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.track-list{display:flex;flex-direction:column;gap:10px}
-.t-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:10px;backdrop-filter:blur(16px);cursor:pointer;transition:.15s}
-.t-item:active{transform:scale(.98)}
-.t-item.active{border-color:var(--ac);background:rgba(255,59,92,.14)}
-.t-cov{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#1e293b;flex-shrink:0}
-.t-meta{flex:1;min-width:0}
-.t-title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-artist{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.like-btn{background:none;border:none;font-size:20px;padding:6px;cursor:pointer;color:#fff}
-.mini-bar{position:fixed;left:12px;right:12px;bottom:76px;background:rgba(18,22,36,.92);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:8px 12px;backdrop-filter:blur(28px);display:none;align-items:center;gap:10px;z-index:40;box-shadow:0 12px 32px rgba(0,0,0,.6)}
-.mini-bar img{width:44px;height:44px;border-radius:12px;object-fit:cover}
-.m-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer}
-.m-btn.main{background:#fff;color:#07090f;font-weight:900}
-.nav-bar{position:fixed;left:0;right:0;bottom:0;height:66px;background:rgba(10,13,22,.9);border-top:1px solid var(--brd);backdrop-filter:blur(24px);display:flex;justify-content:space-around;align-items:center;z-index:45;padding-bottom:env(safe-area-inset-bottom,0)}
-.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px;font-weight:600;cursor:pointer}
-.nav-item.active{color:var(--ac)}
-.nav-item span{font-size:20px}
-.full-player{position:fixed;inset:0;background:linear-gradient(180deg,#18122b,#07090f);z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:24px 24px 36px}
-.fp-top{display:flex;justify-content:space-between;align-items:center}
-.fp-art{width:min(78vw,320px);height:min(78vw,320px);border-radius:28px;object-fit:cover;margin:0 auto;box-shadow:0 24px 60px rgba(0,0,0,.7)}
-.fp-ctrls{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:12px}
-.fp-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:54px;height:54px;border-radius:50%;font-size:22px;cursor:pointer}
-.fp-btn.big{width:72px;height:72px;background:#fff;color:#07090f;font-size:28px}
+:root{--bg:#07090f;--card:rgba(255,255,255,.08);--brd:rgba(255,255,255,.15);--ac:#ff3b5c;--ac2:#7c3aed;--txt:#fff;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding:16px 16px 150px;overflow-x:hidden}
+.glow{position:fixed;inset:-20%;background:radial-gradient(circle at 25% 15%,rgba(255,59,92,.25),transparent 45%),radial-gradient(circle at 80% 70%,rgba(124,58,237,.25),transparent 50%);filter:blur(50px);z-index:-1;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 16px}
+.logo{font-size:24px;font-weight:900;background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mp3-btn{background:var(--card);border:1px solid var(--brd);color:#fff;padding:9px 15px;border-radius:99px;font-size:13px;font-weight:600}
+.hero{border-radius:26px;padding:22px 20px;margin-bottom:18px;background:linear-gradient(135deg,rgba(255,59,92,.28),rgba(124,58,237,.28));border:1px solid rgba(255,255,255,.22)}
+.hero h2{font-size:24px;font-weight:900;margin-bottom:4px}
+.hero p{font-size:13px;color:rgba(255,255,255,.75);margin-bottom:16px}
+.w-btn{background:#fff;color:#07090f;border:none;padding:12px 22px;border-radius:99px;font-size:15px;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
+.chip{background:var(--card);border:1px solid var(--brd);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--ac);border-color:var(--ac)}
+.sbar{display:flex;gap:8px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:6px 12px;margin-bottom:16px}
+.sbar input{flex:1;background:none;border:none;color:#fff;font-size:15px;outline:none}
+.sbar button{background:var(--ac);border:none;color:#fff;font-weight:700;padding:8px 16px;border-radius:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:10px}
+.row.on{border-color:var(--ac);background:rgba(255,59,92,.16)}
+.cov{width:50px;height:50px;border-radius:13px;object-fit:cover;background:#1e293b;flex-shrink:0}
+.inf{flex:1;min-width:0}
+.tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk{background:none;border:none;font-size:20px;padding:6px;color:#fff}
+.mini{position:fixed;left:12px;right:12px;bottom:76px;background:rgba(16,20,34,.96);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:40}
+.mini img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.cb{background:rgba(255,255,255,.14);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px}
+.cb.w{background:#fff;color:#07090f;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;height:66px;background:rgba(10,13,22,.96);border-top:1px solid var(--brd);display:flex;justify-content:space-around;align-items:center;z-index:45}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:11px;font-weight:600;padding:8px 16px}
+.ni.on{color:var(--ac)}
+.ni b{font-size:20px}
+.fp{position:fixed;inset:0;background:linear-gradient(180deg,#1a1230,#07090f);z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:24px 24px 36px}
+.fpcov{width:min(76vw,300px);height:min(76vw,300px);border-radius:26px;object-fit:cover;margin:0 auto}
+.fpbtns{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:14px}
+.fpb{background:rgba(255,255,255,.14);border:none;color:#fff;width:54px;height:54px;border-radius:50%;font-size:22px}
+.fpb.big{width:72px;height:72px;background:#fff;color:#07090f;font-size:28px}
 input[type=range]{width:100%;accent-color:var(--ac);height:5px}
-.page{display:none}.page.active{display:block}
+.pg{display:none}.pg.on{display:block}
 </style>
 </head>
 <body>
-<div class="ambient"></div>
+<div class="glow"></div>
 
-<div class="top-bar">
-  <div class="brand">🎵 <span>WaveMusic</span></div>
-  <label class="upload-pill">+ Свои MP3<input type="file" id="fileIn" accept="audio/*" multiple hidden></label>
+<div class="top">
+  <div class="logo">WaveMusic</div>
+  <label class="mp3-btn">+ Свои MP3<input type="file" id="fIn" accept="audio/*" multiple hidden></label>
 </div>
 
-<div id="pgHome" class="page active">
-  <div class="wave-hero">
+<div id="p1" class="pg on">
+  <div class="hero">
     <h2>Моя волна</h2>
-    <p>Бесконечный поток треков под твой ритм</p>
-    <div class="wave-actions">
-      <button class="play-wave" onclick="startWave()">▶ Запустить волну</button>
-    </div>
+    <p>Бесконечный поток под твой вайб</p>
+    <button class="w-btn" id="btnWave">▶ Запустить волну</button>
   </div>
-  <div class="chips" id="moodChips">
-    <div class="chip active" data-q="phonk">🔥 Фонк / Зал</div>
+  <div class="chips" id="chipsBox">
+    <div class="chip on" data-q="phonk">🔥 Фонк / Зал</div>
     <div class="chip" data-q="russian rap">🎤 Русский рэп</div>
-    <div class="chip" data-q="pop hits">✨ Поп-хиты</div>
+    <div class="chip" data-q="pop">✨ Поп-хиты</div>
     <div class="chip" data-q="rock">⚡ Рок</div>
     <div class="chip" data-q="electronic">🌙 Электроника</div>
   </div>
-  <div class="sec-title"><span>Рекомендации дня</span></div>
-  <div class="track-list" id="homeList"></div>
+  <div class="list" id="lHome"></div>
 </div>
 
-<div id="pgSearch" class="page">
-  <div class="search-wrap">
-    <input id="searchIn" placeholder="Исполнитель, трек или жанр..." onkeydown="if(event.key==='Enter')doSearch()">
-    <button onclick="doSearch()">Найти</button>
+<div id="p2" class="pg">
+  <div class="sbar">
+    <input id="qIn" placeholder="Исполнитель или трек...">
+    <button id="btnFind">Найти</button>
   </div>
-  <div class="track-list" id="searchList"></div>
+  <div class="list" id="lSearch"></div>
 </div>
 
-<div id="pgFav" class="page">
-  <div class="sec-title"><span>❤️ Моя коллекция</span><span id="favNum" style="font-size:13px;color:var(--mut)">0</span></div>
-  <div class="track-list" id="favList"></div>
+<div id="p3" class="pg">
+  <div style="font-size:18px;font-weight:800;margin-bottom:12px">❤️ Любимое (<span id="fCnt">0</span>)</div>
+  <div class="list" id="lFav"></div>
 </div>
 
-<div class="mini-bar" id="miniBar" onclick="openFP()">
-  <img id="mbCov" src="">
-  <div class="t-meta">
-    <div class="t-title" id="mbTitle">—</div>
-    <div class="t-artist" id="mbArt">—</div>
+<div class="mini" id="mini">
+  <img id="mCov" src="">
+  <div class="inf" id="mOpen">
+    <div class="tt" id="mTit">—</div>
+    <div class="ta" id="mArt">—</div>
   </div>
-  <button class="m-btn main" id="mbPlay" onclick="event.stopPropagation();togglePlay()">▶</button>
-  <button class="m-btn" onclick="event.stopPropagation();nextTrack()">⏭</button>
+  <button class="cb w" id="mPlay">▶</button>
+  <button class="cb" id="mNext">⏭</button>
 </div>
 
-<div class="nav-bar">
-  <div class="nav-item active" onclick="goPage('Home',this)"><span>🌊</span>Главная</div>
-  <div class="nav-item" onclick="goPage('Search',this)"><span>🔍</span>Поиск</div>
-  <div class="nav-item" onclick="goPage('Fav',this)"><span>❤️</span>Коллекция</div>
+<div class="nav">
+  <div class="ni on" data-p="1"><b>🌊</b>Главная</div>
+  <div class="ni" data-p="2"><b>🔍</b>Поиск</div>
+  <div class="ni" data-p="3"><b>❤️</b>Коллекция</div>
 </div>
 
-<div class="full-player" id="fullPlayer">
-  <div class="fp-top">
-    <button class="m-btn" onclick="closeFP()">⌄</button>
-    <span style="font-size:13px;font-weight:700;color:var(--mut)">СЕЙЧАС ИГРАЕТ</span>
-    <button class="m-btn" id="fpLike" onclick="toggleCurrentFav()">🤍</button>
+<div class="fp" id="fp">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <button class="cb" id="fpClose">⌄</button>
+    <span style="font-size:12px;color:var(--mut);font-weight:700">СЕЙЧАС ИГРАЕТ</span>
+    <button class="cb" id="fpFav">🤍</button>
   </div>
-  <img id="fpCov" class="fp-art" src="">
+  <img id="fCov" class="fpcov" src="">
   <div>
-    <div style="font-size:22px;font-weight:900;margin-bottom:4px" id="fpTitle">—</div>
-    <div style="font-size:15px;color:var(--mut);margin-bottom:18px" id="fpArt">—</div>
-    <input type="range" id="fpSeek" value="0" oninput="seekTo(this.value)">
+    <div style="font-size:22px;font-weight:900;margin-bottom:4px" id="fTit">—</div>
+    <div style="font-size:15px;color:var(--mut);margin-bottom:18px" id="fArt">—</div>
+    <input type="range" id="fSeek" value="0">
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px">
-      <span id="fpCur">0:00</span><span id="fpDur">0:00</span>
+      <span id="fCur">0:00</span><span id="fDur">0:00</span>
     </div>
-    <div class="fp-ctrls">
-      <button class="fp-btn" onclick="prevTrack()">⏮</button>
-      <button class="fp-btn big" id="fpPlay" onclick="togglePlay()">▶</button>
-      <button class="fp-btn" onclick="nextTrack()">⏭</button>
+    <div class="fpbtns">
+      <button class="fpb" id="fPrev">⏮</button>
+      <button class="fpb big" id="fPlay">▶</button>
+      <button class="fpb" id="fNext">⏭</button>
     </div>
   </div>
 </div>
 
-<audio id="player"></audio>
+<audio id="au"></audio>
 
 <script>
-const au = document.getElementById('player');
-let queue = [], cur = -1, mood = 'phonk';
-let favs = JSON.parse(localStorage.getItem('wm_favs') || '[]');
+const au = document.getElementById('au');
+let lists = { lHome: [], lSearch: [], lFav: JSON.parse(localStorage.getItem('wm_f') || '[]') };
+let curList = 'lHome', curIdx = -1, mood = 'phonk';
 
-function goPage(name, el) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('pg' + name).classList.add('active');
-  el.classList.add('active');
-  if (name === 'Fav') renderList(favs, 'favList');
-}
+document.getElementById('fCnt').textContent = lists.lFav.length;
 
-document.querySelectorAll('.chip').forEach(c => {
-  c.onclick = () => {
-    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
-    c.classList.add('active');
-    mood = c.dataset.q;
-    fetchTracks(mood, 'homeList', true);
-  };
+document.querySelectorAll('.ni').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.ni').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.pg').forEach(x => x.classList.remove('on'));
+    el.classList.add('on');
+    const id = el.dataset.p;
+    document.getElementById('p' + id).classList.add('on');
+    if (id === '3') draw('lFav');
+  });
 });
 
-async function fetchTracks(q, targetId, autoPlay = false) {
-  const box = document.getElementById(targetId);
-  box.innerHTML = '<div style="text-align:center;color:var(--mut);padding:24px">Загружаем треки...</div>';
+document.querySelectorAll('.chip').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+    el.classList.add('on');
+    mood = el.dataset.q;
+    loadTracks(mood, 'lHome', true);
+  });
+});
+
+document.getElementById('btnWave').addEventListener('click', () => loadTracks(mood, 'lHome', true));
+document.getElementById('btnFind').addEventListener('click', () => {
+  const v = document.getElementById('qIn').value.trim();
+  if (v) loadTracks(v, 'lSearch', false);
+});
+document.getElementById('qIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btnFind').click();
+});
+
+async function loadTracks(q, target, autoPlay) {
+  const box = document.getElementById(target);
+  box.innerHTML = '<div style="text-align:center;color:var(--mut);padding:20px">Загрузка...</div>';
   try {
-    const res = await fetch(`https://apple.com{encodeURIComponent(q)}&media=music&entity=song&limit=25`).then(r => r.json());
-const list = (res.results || []).filter(x => x.previewUrl).map(x => ({
-id: String(x.trackId),
-title: x.trackName,
-artist: x.artistName,
-cover: x.artworkUrl100.replace('100x100bb', '600x600bb'),
-url: x.previewUrl
-}));
-queue = list;
-renderList(list, targetId);
-if (autoPlay && list.length) playAt(0, list);
-} catch {
-box.innerHTML = 'Нет сети. Нажми «+ Свои MP3» сверху!';
+    const r = await fetch('https://apple.com' + encodeURIComponent(q) + '&media=music&entity=song&limit=25');
+    const j = await r.json();
+    lists[target] = (j.results || []).filter(x => x.previewUrl).map(x => ({
+      id: String(x.trackId),
+      t: x.trackName,
+      a: x.artistName,
+      c: x.artworkUrl100.replace('100x100bb', '600x600bb'),
+      u: x.previewUrl
+    }));
+    draw(target);
+    if (autoPlay && lists[target].length) play(target, 0);
+  } catch (err) {
+    box.innerHTML = '<div style="text-align:center;color:var(--mut);padding:20px">Нет сети. Нажми «+ Свои MP3» сверху!</div>';
+  }
 }
-}
-function doSearch() {
-const q = document.getElementById('searchIn').value.trim();
-if (q) fetchTracks(q, 'searchList', false);
-}
-function startWave() {
-fetchTracks(mood, 'homeList', true);
-}
-document.getElementById('fileIn').onchange = e => {
-const files = Array.from(e.target.files);
-if (!files.length) return;
-const local = files.map((f, i) => ({
-id: 'loc_' + Date.now() + '_' + i,
-title: f.name.replace(/.[^/.]+$/, ''),
-artist: 'Локальный файл',
-cover: 'placehold.co',
-url: URL.createObjectURL(f),
-local: true
-}));
-queue = [...local, ...queue];
-renderList(queue, 'homeList');
-playAt(0, queue);
-};
-function renderList(list, targetId) {
-const box = document.getElementById(targetId);
-document.getElementById('favNum').textContent = favs.length;
-if (!list.length) {
-box.innerHTML = 'Список пуст';
-return;
-}
-const activeId = queue[cur]?.id;
-box.innerHTML = list.map((t, i) => {
-const liked = favs.some(f => f.id === t.id);
-return <div class="t-item ${t.id === activeId ? 'active' : ''}" onclick='playFrom(${i},"${targetId}")'> <img class="t-cov" src="${t.cover}"> <div class="t-meta"><div class="t-title">${t.title}</div><div class="t-artist">${t.artist}</div></div> ${t.local ? '' : ${liked ? '❤️' : '🤍'}} </div>;
-}).join('');
-}
-window._lists = {};
-const origRender = renderList;
-renderList = function(list, targetId) {
-window._lists[targetId] = list;
-origRender(list, targetId);
-};
-function playFrom(i, targetId) {
-queue = window._lists[targetId] || queue;
-playAt(i, queue);
-}
-function playAt(i, list) {
-if (i < 0 || i >= list.length) return;
-cur = i;
-const t = list[i];
-au.src = t.url;
-au.play();
-document.getElementById('miniBar').style.display = 'flex';
-document.getElementById('mbCov').src = t.cover;
-document.getElementById('mbTitle').textContent = t.title;
-document.getElementById('mbArt').textContent = t.artist;
-document.getElementById('fpCov').src = t.cover;
-document.getElementById('fpTitle').textContent = t.title;
-document.getElementById('fpArt').textContent = t.artist;
-updatePlayIcons(true);
-updateFavIcon();
-if ('mediaSession' in navigator) {
-navigator.mediaSession.metadata = new MediaMetadata({
-title: t.title, artist: t.artist, artwork: [{ src: t.cover, sizes: '512x512', type: 'image/jpeg' }]
+
+document.getElementById('fIn').addEventListener('change', e => {
+  const fs = Array.from(e.target.files);
+  if (!fs.length) return;
+  const loc = fs.map((f, i) => ({
+    id: 'loc_' + Date.now() + '_' + i,
+    t: f.name.replace(/\.[^/.]+$/, ''),
+    a: 'MP3 с телефона',
+    c: 'https://placehold.co',
+    u: URL.createObjectURL(f),
+    loc: true
+  }));
+  lists.lHome = [...loc, ...lists.lHome];
+  draw('lHome');
+  play('lHome', 0);
 });
-navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
-navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+
+function draw(target) {
+  const box = document.getElementById(target);
+  const arr = lists[target];
+  document.getElementById('fCnt').textContent = lists.lFav.length;
+  if (!arr.length) {
+    box.innerHTML = '<div style="text-align:center;color:var(--mut);padding:20px">Список пуст</div>';
+    return;
+  }
+  const activeId = (lists[curList] || [])[curIdx]?.id;
+box.innerHTML = '';
+arr.forEach((item, idx) => {
+const row = document.createElement('div');
+row.className = 'row' + (item.id === activeId ? ' on' : '');
+const liked = lists.lFav.some(f => f.id === item.id);
+row.innerHTML = <img class="cov" src="${item.c}"><div class="inf"><div class="tt">${item.t}</div><div class="ta">${item.a}</div></div>;
+row.addEventListener('click', () => play(target, idx));
+if (!item.loc) {
+const btn = document.createElement('button');
+btn.className = 'lk';
+btn.textContent = liked ? '❤️' : '🤍';
+btn.addEventListener('click', ev => {
+ev.stopPropagation();
+toggleFav(item);
+draw(target);
+});
+row.appendChild(btn);
 }
+box.appendChild(row);
+});
 }
-function updatePlayIcons(playing) {
-const ic = playing ? '⏸' : '▶';
-document.getElementById('mbPlay').textContent = ic;
-document.getElementById('fpPlay').textContent = ic;
+function play(target, idx) {
+const arr = lists[target];
+if (!arr || idx < 0 || idx >= arr.length) return;
+curList = target;
+curIdx = idx;
+const item = arr[idx];
+au.src = item.u;
+au.play().catch(() => {});
+document.getElementById('mini').style.display = 'flex';
+document.getElementById('mCov').src = item.c;
+document.getElementById('mTit').textContent = item.t;
+document.getElementById('mArt').textContent = item.a;
+document.getElementById('fCov').src = item.c;
+document.getElementById('fTit').textContent = item.t;
+document.getElementById('fArt').textContent = item.a;
+syncIcons();
+draw(target);
 }
-function togglePlay() {
-if (au.paused) { au.play(); updatePlayIcons(true); }
-else { au.pause(); updatePlayIcons(false); }
+function toggleFav(item) {
+if (!item || item.loc) return;
+const i = lists.lFav.findIndex(f => f.id === item.id);
+if (i >= 0) lists.lFav.splice(i, 1);
+else lists.lFav.unshift(item);
+localStorage.setItem('wm_f', JSON.stringify(lists.lFav));
+syncIcons();
 }
-function nextTrack() { if (queue.length) playAt((cur + 1) % queue.length, queue); }
-function prevTrack() { if (queue.length) playAt((cur - 1 + queue.length) % queue.length, queue); }
-function seekTo(v) { if (au.duration) au.currentTime = (v / 100) * au.duration; }
-function openFP() { document.getElementById('fullPlayer').style.display = 'flex'; }
-function closeFP() { document.getElementById('fullPlayer').style.display = 'none'; }
-function toggleFav(e, i, targetId) {
-e.stopPropagation();
-const list = window._lists[targetId] || [];
-const t = list[i];
-if (!t || t.local) return;
-const idx = favs.findIndex(f => f.id === t.id);
-if (idx >= 0) favs.splice(idx, 1);
-else favs.unshift(t);
-localStorage.setItem('wm_favs', JSON.stringify(favs));
-renderList(list, targetId);
-updateFavIcon();
+function syncIcons() {
+const ic = au.paused ? '▶' : '⏸';
+document.getElementById('mPlay').textContent = ic;
+document.getElementById('fPlay').textContent = ic;
+const curItem = (lists[curList] || [])[curIdx];
+const liked = curItem && lists.lFav.some(f => f.id === curItem.id);
+document.getElementById('fpFav').textContent = liked ? '❤️' : '🤍';
 }
-function toggleCurrentFav() {
-const t = queue[cur];
-if (!t || t.local) return;
-const idx = favs.findIndex(f => f.id === t.id);
-if (idx >= 0) favs.splice(idx, 1);
-else favs.unshift(t);
-localStorage.setItem('wm_favs', JSON.stringify(favs));
-updateFavIcon();
-}
-function updateFavIcon() {
-const t = queue[cur];
-const liked = t && favs.some(f => f.id === t.id);
-document.getElementById('fpLike').textContent = liked ? '❤️' : '🤍';
-}
+document.getElementById('mPlay').addEventListener('click', () => { au.paused ? au.play() : au.pause(); syncIcons(); });
+document.getElementById('fPlay').addEventListener('click', () => { au.paused ? au.play() : au.pause(); syncIcons(); });
+document.getElementById('mNext').addEventListener('click', () => play(curList, (curIdx + 1) % lists[curList].length));
+document.getElementById('fNext').addEventListener('click', () => play(curList, (curIdx + 1) % lists[curList].length));
+document.getElementById('fPrev').addEventListener('click', () => play(curList, (curIdx - 1 + lists[curList].length) % lists[curList].length));
+document.getElementById('mOpen').addEventListener('click', () => document.getElementById('fp').style.display = 'flex');
+document.getElementById('fpClose').addEventListener('click', () => document.getElementById('fp').style.display = 'none');
+document.getElementById('fpFav').addEventListener('click', () => { toggleFav((lists[curList] || [])[curIdx]); draw(curList); });
+document.getElementById('fSeek').addEventListener('input', e => { if (au.duration) au.currentTime = (e.target.value / 100) * au.duration; });
 function fmt(s) {
 if (!s || isNaN(s)) return '0:00';
 const m = Math.floor(s / 60), sc = Math.floor(s % 60);
-return ${m}:${sc < 10 ? '0' : ''}${sc};
+return m + ':' + (sc < 10 ? '0' : '') + sc;
 }
-au.ontimeupdate = () => {
+au.addEventListener('timeupdate', () => {
 if (au.duration) {
-document.getElementById('fpSeek').value = (au.currentTime / au.duration) * 100;
-document.getElementById('fpCur').textContent = fmt(au.currentTime);
-document.getElementById('fpDur').textContent = fmt(au.duration);
+document.getElementById('fSeek').value = (au.currentTime / au.duration) * 100;
+document.getElementById('fCur').textContent = fmt(au.currentTime);
+document.getElementById('fDur').textContent = fmt(au.duration);
 }
-};
-au.onended = nextTrack;
-fetchTracks('phonk', 'homeList', false);
-
-  
-
-  
+});
+au.addEventListener('ended', () => play(curList, (curIdx + 1) % lists[curList].length));
+au.addEventListener('play', syncIcons);
+au.addEventListener('pause', syncIcons);
+loadTracks('phonk', 'lHome', false);
