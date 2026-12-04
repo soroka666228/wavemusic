@@ -119,7 +119,29 @@ async function searchPiped(q){
     return out;
   }catch(e){return []}
 }
-async function resolveStream(it){return it.u||""}
+async function resolveStream(it){
+  if(!it.u)return "";
+  if(it.blobUrl)return it.blobUrl;
+  if(it.u.indexOf("hitmotop")===-1)return it.u;
+  try{
+    var host=atob("aHR0cHM6Ly9ydXMuaGl0bW90b3AuY29t");
+    var sl=String.fromCharCode(47);
+    if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){
+      var res=await window.Capacitor.Plugins.CapacitorHttp.get({
+        url:it.u,
+        headers:{"Referer":host+sl,"User-Agent":"Mozilla/5.0"},
+        responseType:"blob"
+      });
+      if(res&&res.data){
+        var bstr=atob(res.data),n=bstr.length,u8=new Uint8Array(n);
+        while(n--)u8[n]=bstr.charCodeAt(n);
+        it.blobUrl=URL.createObjectURL(new Blob([u8],{type:"audio/mpeg"}));
+        return it.blobUrl;
+      }
+    }
+  }catch(e){}
+  return it.u;
+}
 async function loadMusic(q,t,ap){var b=document.getElementById(t);b.innerHTML='<div style="text-align:center;color:#8e98b0;padding:20px">Ищем полные MP3...</div>';var arr=await searchPiped(q);
 if(!arr.length){try{var j2=await natGet(U_IT+"term="+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=25");arr=(j2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{id:"it_"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","600x600bb"),u:x.previewUrl}})}catch(e){}}db[t]=arr;draw(t);if(ap&&arr.length)play(t,0)}
 document.getElementById("fIn").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);if(!fs.length)return;db.lHome=fs.map(function(f,i){return{id:"l"+Date.now()+i,t:f.name.replace(/\.[^/.]+$/,""),a:"MP3 с телефона",c:"",u:URL.createObjectURL(f),loc:true}}).concat(db.lHome);draw("lHome");play("lHome",0)};
