@@ -171,44 +171,44 @@ function loadWave(){loadMusic(curGenre,"lHome",true)}
 function doSearch(){var q=document.getElementById("qIn").value.trim();if(q){document.getElementById("artSearch").style.display="none";loadMusic(q,"lSearch",false)}}
 async function natGet(url){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url,headers:{"User-Agent":"Mozilla/5.0"}});return typeof res.data==="string"?JSON.parse(res.data):res.data}var r=await fetch(url);return await r.json()}
 async function searchFullRU(q){
-  try{
-    var sl=String.fromCharCode(47),url=U_HM+sl+"search?q="+encodeURIComponent(q),html="";
-    if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){
-      var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url,headers:{"User-Agent":"Mozilla/5.0"}});
-      html=typeof res.data==="string"?res.data:JSON.stringify(res.data);
-    }else{html=await(await fetch(url)).text()}
-    var doc=new DOMParser().parseFromString(html,"text/html"),items=doc.querySelectorAll("li.tracks__item"),out=[];
-    for(var i=0;i<items.length&&out.length<30;i++){
-      var el=items[i],meta=JSON.parse(el.getAttribute("data-musmeta")||"{}"),dl=el.querySelector("a.track__download-btn"),mp3=dl?dl.getAttribute("href"):"";
-      if(mp3&&mp3.indexOf("http")!==0)mp3=U_HM+mp3;
-      if(mp3)out.push({id:"hm_"+i+"_"+Date.now(),t:meta.title||"Track",a:meta.artist||q,c:meta.img||"",u:mp3});
-    }
-    return out;
-  }catch(e){return []}
+try{
+var sl=String.fromCharCode(47),url=U_HM+sl+"search?q="+encodeURIComponent(q),html="";
+if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){
+var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url,headers:{"User-Agent":"Mozilla/5.0"}});
+html=typeof res.data==="string"?res.data:JSON.stringify(res.data);
+}else{html=await(await fetch(url)).text()}
+var doc=new DOMParser().parseFromString(html,"text/html"),items=doc.querySelectorAll("li.tracks__item"),out=[];
+for(var i=0;i<items.length&&out.length<30;i++){
+var el=items[i],meta=JSON.parse(el.getAttribute("data-musmeta")||"{}"),dl=el.querySelector("a.track__download-btn"),mp3=dl?dl.getAttribute("href"):"";
+if(mp3&&mp3.indexOf("http")!==0)mp3=U_HM+mp3;
+if(mp3)out.push({id:"hm_"+i+""+Date.now(),t:meta.title||"Track",a:meta.artist||q,c:meta.img||"",u:mp3});
+}
+return out;
+}catch(e){return []}
 }
 async function resolveStream(it){
-  if(!it.u)return "";
-  if(it.blobUrl)return it.blobUrl;
-  if(it.u.indexOf("hitmotop")===-1)return it.u;
-  try{
-    var sl=String.fromCharCode(47);
-    if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){
-      var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:it.u,headers:{"Referer":U_HM+sl,"User-Agent":"Mozilla/5.0"},responseType:"blob"});
-      if(res&&res.data){var bstr=atob(res.data),n=bstr.length,u8=new Uint8Array(n);while(n--)u8[n]=bstr.charCodeAt(n);it.blobUrl=URL.createObjectURL(new Blob([u8],{type:"audio/mpeg"}));return it.blobUrl}
-    }
-  }catch(e){}
-  return it.u;
+if(!it.u)return "";
+if(it.blobUrl)return it.blobUrl;
+if(it.u.indexOf("hitmotop")===-1)return it.u;
+try{
+var sl=String.fromCharCode(47);
+if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){
+var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:it.u,headers:{"Referer":U_HM+sl,"User-Agent":"Mozilla/5.0"},responseType:"blob"});
+if(res&&res.data){var bstr=atob(res.data),n=bstr.length,u8=new Uint8Array(n);while(n--)u8[n]=bstr.charCodeAt(n);it.blobUrl=URL.createObjectURL(new Blob([u8],{type:"audio/mpeg"}));return it.blobUrl}
+}
+}catch(e){}
+return it.u;
 }
 async function loadMusic(q,t,ap){
-  var b=document.getElementById(t);b.innerHTML="<div style=\"text-align:center;color:#8e98b0;padding:20px\">Ищем полные треки...</div>";
-  var arr=await searchFullRU(q);
-  if(!arr.length){
-    try{var j2=await natGet(U_IT+"term="+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=25");arr=(j2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{id:"it_"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","600x600bb"),u:x.previewUrl}})}catch(e){}
-  }
-  db[t]=arr;draw(t);if(ap&&arr.length)play(t,0);
+var b=document.getElementById(t);b.innerHTML="<div style="text-align:center;color:#8e98b0;padding:20px">Ищем полные треки...";
+var arr=await searchFullRU(q);
+if(!arr.length){
+try{var j2=await natGet(U_IT+"term="+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=25");arr=(j2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{id:"it"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","600x600bb"),u:x.previewUrl}})}catch(e){}
 }
-document.getElementById("fIn").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);if(!fs.length)return;db.lHome=fs.map(function(f,i){return{id:"l"+Date.now()+i,t:f.name.replace(/\.[^/.]+$/,""),a:"MP3 с телефона",c:"",u:URL.createObjectURL(f),loc:true}}).concat(db.lHome);draw("lHome");play("lHome",0)};
-function draw(t){var b=document.getElementById(t),a=db[t];if(!a.length){b.innerHTML="<div style=\"text-align:center;color:#8e98b0;padding:20px\">Ничего не найдено</div>";return}var aid=db[cl]&&db[cl][ci]?db[cl][ci].id:"",h="";for(var i=0;i<a.length;i++){var it=a[i],lk=db.lFav.some(function(f){return f.id===it.id});h+="<div class=\"row"+(it.id===aid?" on":"")+"\" onclick=\"play("+Q+t+Q+","+i+")\"><img class=\"cov\" src=\""+it.c+"\"><div class=\"inf\"><div class=\"tt\">"+it.t+"</div><div class=\"ta\">"+it.a+"</div></div>"+(it.loc?"":"<button style=\"background:none;border:none;font-size:20px\" onclick=\"event.stopPropagation();fav("+Q+t+Q+","+i+")\">"+(lk?"❤️":"🤍")+"</button>")+"</div>"}b.innerHTML=h}
+db[t]=arr;draw(t);if(ap&&arr.length)play(t,0);
+}
+document.getElementById("fIn").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);if(!fs.length)return;db.lHome=fs.map(function(f,i){return{id:"l"+Date.now()+i,t:f.name.replace(/.[^/.]+$/,""),a:"MP3 с телефона",c:"",u:URL.createObjectURL(f),loc:true}}).concat(db.lHome);draw("lHome");play("lHome",0)};
+function draw(t){var b=document.getElementById(t),a=db[t];if(!a.length){b.innerHTML="<div style="text-align:center;color:#8e98b0;padding:20px">Ничего не найдено";return}var aid=db[cl]&&db[cl][ci]?db[cl][ci].id:"",h="";for(var i=0;i<a.length;i++){var it=a[i],lk=db.lFav.some(function(f){return f.id===it.id});h+="<div class="row"+(it.id===aid?" on":"")+"" onclick="play("+Q+t+Q+","+i+")"><img class="cov" src=""+it.c+""><div class="inf"><div class="tt">"+it.t+"<div class="ta">"+it.a+""+(it.loc?"":"<button style="background:none;border:none;font-size:20px" onclick="event.stopPropagation();fav("+Q+t+Q+","+i+")">"+(lk?"❤️":"🤍")+"")+""}b.innerHTML=h}
 async function play(t,i){var a=db[t];if(!a||i<0||i>=a.length)return;cl=t;ci=i;var it=a[i];document.getElementById("mini").style.display="flex";document.getElementById("mCov").src=it.c;document.getElementById("mTit").textContent=it.t;document.getElementById("mArt").textContent="Загрузка потока...";document.getElementById("fCov").src=it.c;document.getElementById("fTit").textContent=it.t;document.getElementById("fArt").textContent=it.a;draw(t);var su=await resolveStream(it);if(!su){nextTr();return}document.getElementById("mArt").textContent=it.a;au.src=su;au.play();syncUI()}
 function togPlay(){if(au.paused)au.play();else au.pause();syncUI()}
 function nextTr(){var len=db[cl].length;if(!len)return;var ni=shuf?Math.floor(Math.random()*len):(ci+1)%len;play(cl,ni)}
